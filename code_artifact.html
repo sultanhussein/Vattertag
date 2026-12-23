@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>روز پدر مبارک | کارت تبریک سلطنتی</title>
+
+  <!-- فونت‌های خوشنویسی شکسته و کشیده (نستعلیق) و فارسی از Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Gulzar&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================
+       متغیرها و رنگ‌بندی سلطنتی
+       ========================================= */
+    :root {
+      --bg-black: #070709;
+      --gold-light: #f9df8b;
+      --gold-mid: #d4af37;
+      --gold-dark: #aa7c11;
+      --gold-deep: #7a5605;
+      --warm-white: #fffdf5;
+      --glass-bg: rgba(7, 7, 9, 0.48);
+      --glass-border: rgba(212, 175, 55, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-black);
+      color: var(--warm-white);
+      font-family: "Noto Nastaliq Urdu", "Gulzar", "Amiri", serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================
+       لایه پس‌زمینه تمام‌صفحه (عکس قهرمان اصلی)
+       ========================================= */
+    .hero-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      background-color: var(--bg-black);
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* حفظ کامل چهره و لبخند در مرکز بالای تصویر */
+      object-position: center 22%;
+      filter: contrast(1.03) saturate(1.04);
+      transform: scale(1.01);
+      animation: subtleBreath 18s ease-in-out infinite alternate;
+    }
+
+    /* لایه مشکی بسیار ظریف و شفاف فقط برای خوانایی متن پایین و گوشه‌ها */
+    .hero-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        /* گرادیانت بسیار نرم در پایین صفحه برای متن */
+        linear-gradient(
+          to bottom,
+          rgba(7, 7, 9, 0.08) 0%,
+          rgba(7, 7, 9, 0.02) 32%,
+          rgba(7, 7, 9, 0.25) 56%,
+          rgba(7, 7, 9, 0.72) 78%,
+          rgba(7, 7, 9, 0.90) 100%
+        ),
+        /* وینیِت خیلی ظریف در لبه‌ها */
+        radial-gradient(
+          ellipse at center 28%,
+          rgba(7, 7, 9, 0) 42%,
+          rgba(7, 7, 9, 0.42) 100%
+        );
+    }
+
+    /* =========================================
+       افکت نور طلایی در لحظه باز شدن سایت
+       ========================================= */
+    .intro-sweep {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at center,
+        rgba(249, 223, 139, 0.85) 0%,
+        rgba(212, 175, 55, 0.35) 35%,
+        rgba(7, 7, 9, 0.95) 78%
+      );
+      animation: introFade 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-beam {
+      position: fixed;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      z-index: 51;
+      pointer-events: none;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(249, 223, 139, 0.08) 35%,
+        rgba(249, 223, 139, 0.55) 50%,
+        rgba(249, 223, 139, 0.08) 65%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      animation: beamSweep 1.9s cubic-bezier(0.25, 0.8, 0.25, 1) 0.2s forwards;
+    }
+
+    /* =========================================
+       بوم ذرات نورانی طلایی
+       ========================================= */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       گل‌های رز طلایی در گوشه‌های صفحه
+       ========================================= */
+    .corner-rose {
+      position: fixed;
+      width: clamp(92px, 16vw, 185px);
+      height: clamp(92px, 16vw, 185px);
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.45));
+      animation: roseReveal 2.2s ease-out 1.4s forwards;
+    }
+
+    .corner-rose.top-right {
+      top: 0;
+      right: 0;
+    }
+
+    .corner-rose.top-left {
+      top: 0;
+      left: 0;
+      transform: scaleX(-1);
+    }
+
+    .corner-rose.bottom-right {
+      bottom: 0;
+      right: 0;
+      transform: scaleY(-1);
+    }
+
+    .corner-rose.bottom-left {
+      bottom: 0;
+      left: 0;
+      transform: scale(-1, -1);
+    }
+
+    /* =========================================
+       ساختار اصلی صفحه و جای‌گذاری هوشمند متن
+       ========================================= */
+    .page-wrapper {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      /* فاصله بالای صفحه بسیار زیاد است تا چهره کاملاً آزاد و نمایان باشد */
+      padding: clamp(290px, 46vh, 460px) 16px 32px;
+    }
+
+    .royal-card-container {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* قلب‌های طلایی ظریف اطراف قاب */
+    .floating-heart {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      color: var(--gold-light);
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.85);
+      opacity: 0;
+      animation: heartFloat 4.8s ease-in-out infinite;
+    }
+
+    .fh-1 { top: 28px; right: -10px; font-size: 16px; animation-delay: 1.6s; }
+    .fh-2 { top: 82px; left: -12px; font-size: 14px; animation-delay: 2.3s; }
+    .fh-3 { bottom: 110px; right: -14px; font-size: 13px; animation-delay: 3.1s; }
+    .fh-4 { bottom: 60px; left: -8px; font-size: 17px; animation-delay: 1.9s; }
+    .fh-5 { top: -12px; left: 18%; font-size: 12px; animation-delay: 2.7s; }
+
+    /* تاج سلطنتی بالای عنوان */
+    .crown-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: -10px;
+      opacity: 0;
+      transform: translateY(20px) scale(0.92);
+      animation: fadeUpReveal 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1.0s forwards;
+    }
+
+    .royal-crown {
+      width: clamp(68px, 12vw, 96px);
+      height: auto;
+      filter: drop-shadow(0 0 16px rgba(249, 223, 139, 0.72))
+              drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      animation: crownFloat 4s ease-in-out infinite;
+    }
+
+    /* قاب طلایی لوکس و شیشه‌ای ظریف */
+    .royal-frame {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 26px;
+      padding: clamp(26px, 5vw, 44px) clamp(20px, 5vw, 42px) clamp(24px, 4vw, 34px);
+      text-align: center;
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.55),
+        0 0 28px rgba(212, 175, 55, 0.16),
+        inset 0 0 26px rgba(212, 175, 55, 0.10);
+      opacity: 0;
+      transform: translateY(28px);
+      animation: fadeUpReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
+    }
+
+    /* خط قاب داخلی برای جلوه سلطنتی دوخطه */
+    .royal-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 19px;
+      border: 1px solid rgba(249, 223, 139, 0.28);
+      pointer-events: none;
+    }
+
+    /* عنوان بزرگ و سه‌بعدی با درخشش متحرک طلایی */
+    .main-title {
+      font-family: "Noto Nastaliq Urdu", "Gulzar", "Amiri", serif;
+      font-size: clamp(2.15rem, 6.2vw, 3.65rem);
+      line-height: 1.95;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding: 6px 4px;
+      background: linear-gradient(
+        110deg,
+        #aa7c11 0%,
+        #d4af37 22%,
+        #fff6cc 42%,
+        #f9df8b 52%,
+        #d4af37 72%,
+        #8a6108 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(75, 48, 0, 0.85))
+              drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85))
+              drop-shadow(0 0 18px rgba(212, 175, 55, 0.35));
+      animation: goldShimmer 4.5s linear infinite;
+    }
+
+    .main-title .emoji-keep {
+      -webkit-text-fill-color: initial;
+      background: none;
+      filter: drop-shadow(0 0 12px rgba(249, 223, 139, 0.55));
+      font-size: 0.88em;
+      vertical-align: middle;
+    }
+
+    /* جداکننده تزئینی طلایی */
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 20px;
+      max-width: 240px;
+    }
+
+    .gold-divider .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .gold-divider .diamond {
+      width: 8px;
+      height: 8px;
+      background: var(--gold-light);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px rgba(249, 223, 139, 0.9);
+    }
+
+    /* متن اصلی و احساسی */
+    .message-body {
+      font-family: "Noto Nastaliq Urdu", "Gulzar", "Amiri", serif;
+      font-size: clamp(1.05rem, 2.7vw, 1.32rem);
+      line-height: 2.65;
+      font-weight: 400;
+      color: var(--warm-white);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.88);
+      white-space: pre-line;
+      margin-bottom: 24px;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUpReveal 1.3s ease-out 1.65s forwards;
+    }
+
+    .message-body .highlight-line {
+      display: inline-block;
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 1.12em;
+      color: var(--gold-light);
+      text-shadow: 0 0 14px rgba(212, 175, 55, 0.65);
+    }
+
+    /* امضای اختصاصی و دست‌نویس طلایی */
+    .signature-section {
+      margin-top: 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 175, 55, 0.28);
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUpReveal 1.3s ease-out 2.05s forwards;
+    }
+
+    .signature-main {
+      font-family: "Noto Nastaliq Urdu", "Gulzar", "Amiri", serif;
+      font-weight: 700;
+      font-size: clamp(1.55rem, 4.2vw, 2.2rem);
+      line-height: 2.2;
+      background: linear-gradient(120deg, #f9df8b 0%, #d4af37 45%, #fff5c0 70%, #aa7c11 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.9))
+              drop-shadow(0 0 12px rgba(212, 175, 55, 0.35));
+      animation: goldShimmer 6s linear infinite;
+    }
+
+    .signature-main .emoji-keep {
+      -webkit-text-fill-color: initial;
+      background: none;
+    }
+
+    .signature-sub {
+      margin-top: 8px;
+      font-family: "Gulzar", "Noto Nastaliq Urdu", "Amiri", serif;
+      font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+      line-height: 2.1;
+      color: #f3dc93;
+      letter-spacing: 0.2px;
+      opacity: 0.92;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    /* فوتر ویژه پایین صفحه با قلب طلایی درخشان */
+    .royal-footer {
+      margin-top: 22px;
+      text-align: center;
+      opacity: 0;
+      animation: fadeUpReveal 1.3s ease-out 2.4s forwards;
+    }
+
+    .glowing-heart-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .glowing-heart {
+      width: 30px;
+      height: 30px;
+      filter: drop-shadow(0 0 12px rgba(249, 223, 139, 0.85))
+              drop-shadow(0 0 22px rgba(212, 175, 55, 0.55));
+      animation: heartPulse 2.4s ease-in-out infinite;
+    }
+
+    .footer-tagline {
+      font-family: "Gulzar", "Noto Nastaliq Urdu", "Amiri", serif;
+      font-size: 0.96rem;
+      line-height: 2;
+      color: rgba(249, 223, 139, 0.88);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    /* =========================================
+       انیمیشن‌های نرم و شیک
+       ========================================= */
+    @keyframes introFade {
+      0% { opacity: 1; }
+      55% { opacity: 0.45; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    @keyframes beamSweep {
+      0% { left: -120%; opacity: 0; }
+      20% { opacity: 1; }
+      100% { left: 160%; opacity: 0; }
+    }
+
+    @keyframes subtleBreath {
+      0% { transform: scale(1.01); }
+      100% { transform: scale(1.045); }
+    }
+
+    @keyframes fadeUpReveal {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes roseReveal {
+      from { opacity: 0; }
+      to { opacity: 0.82; }
+    }
+
+    @keyframes heartFloat {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      25% { opacity: 0.85; }
+      50% { opacity: 0.65; transform: translateY(-10px) scale(1.08); }
+      75% { opacity: 0.85; }
+      100% { opacity: 0; transform: translateY(-20px) scale(0.9); }
+    }
+
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    /* تنظیمات اختصاصی موبایل برای نمایش عالی چهره */
+    @media (max-width: 640px) {
+      .hero-bg img {
+        object-position: center 18%;
+      }
+
+      .page-wrapper {
+        padding-top: clamp(270px, 44vh, 380px);
+        padding-bottom: 24px;
+      }
+
+      .royal-frame {
+        border-radius: 22px;
+        padding: 24px 16px 22px;
+      }
+
+      .floating-heart {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- افکت نور طلایی شروع -->
+  <div class="intro-sweep" aria-hidden="true"></div>
+  <div class="intro-beam" aria-hidden="true"></div>
+
+  <!-- تصویر پس‌زمینه تمام‌صفحه (عکس شخصی شما با وضوح کامل) -->
+  <div class="hero-bg">
+    <img
+      src="Sultan.png"
+      alt="روز پدر مبارک"
+      onerror="this.style.display='none';"
+    />
+  </div>
+
+  <!-- لایه شفاف مشکی فقط برای خوانایی متن -->
+  <div class="hero-overlay" aria-hidden="true"></div>
+
+  <!-- ذرات نورانی طلایی -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- گل‌های رز طلایی در چهار گوشه صفحه -->
+  <svg class="corner-rose top-right" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="goldRoseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF2B2" />
+        <stop offset="45%" stop-color="#D4AF37" />
+        <stop offset="100%" stop-color="#8A6108" />
+      </linearGradient>
+    </defs>
+    <!-- شاخه و برگ‌ها -->
+    <path d="M175 18C145 25 110 42 82 70C65 87 48 112 36 140" stroke="url(#goldRoseGrad)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M126 36C112 22 92 22 86 38C100 46 116 44 126 36Z" fill="url(#goldRoseGrad)" opacity="0.72"/>
+    <path d="M92 60C74 52 56 62 56 78C72 80 86 72 92 60Z" fill="url(#goldRoseGrad)" opacity="0.65"/>
+    <path d="M62 96C42 96 30 112 38 126C52 122 60 110 62 96Z" fill="url(#goldRoseGrad)" opacity="0.58"/>
+    <!-- گل رز طلایی -->
+    <g transform="translate(132,42)">
+      <path d="M0 -24C14 -24 24 -12 20 2C16 14 4 22 -8 18C-22 14 -28 -2 -20 -14C-14 -22 -8 -24 0 -24Z" fill="url(#goldRoseGrad)" opacity="0.9"/>
+      <path d="M-12 -10C-4 -18 10 -14 12 -2C14 8 4 14 -6 10C-14 6 -18 -4 -12 -10Z" stroke="#FFF6CC" stroke-width="1.3" fill="none" opacity="0.85"/>
+      <path d="M-4 -4C2 -8 8 -4 6 2C4 6 -2 6 -4 2Z" stroke="#FFF6CC" stroke-width="1.2" fill="none"/>
+    </g>
+    <!-- غنچه کوچک -->
+    <g transform="translate(88,18) scale(0.55)">
+      <path d="M0 -18C10 -18 16 -8 12 4C8 12 -4 14 -12 8C-18 0 -14 -18 0 -18Z" fill="url(#goldRoseGrad)" opacity="0.85"/>
+      <path d="M-6 -6C-2 -10 6 -8 6 0C4 6 -4 6 -6 -6Z" stroke="#FFF6CC" stroke-width="1.4" fill="none"/>
+    </g>
+  </svg>
+
+  <svg class="corner-rose top-left" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M175 18C145 25 110 42 82 70C65 87 48 112 36 140" stroke="url(#goldRoseGrad)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M126 36C112 22 92 22 86 38C100 46 116 44 126 36Z" fill="url(#goldRoseGrad)" opacity="0.72"/>
+    <path d="M92 60C74 52 56 62 56 78C72 80 86 72 92 60Z" fill="url(#goldRoseGrad)" opacity="0.65"/>
+    <path d="M62 96C42 96 30 112 38 126C52 122 60 110 62 96Z" fill="url(#goldRoseGrad)" opacity="0.58"/>
+    <g transform="translate(132,42)">
+      <path d="M0 -24C14 -24 24 -12 20 2C16 14 4 22 -8 18C-22 14 -28 -2 -20 -14C-14 -22 -8 -24 0 -24Z" fill="url(#goldRoseGrad)" opacity="0.9"/>
+      <path d="M-12 -10C-4 -18 10 -14 12 -2C14 8 4 14 -6 10C-14 6 -18 -4 -12 -10Z" stroke="#FFF6CC" stroke-width="1.3" fill="none" opacity="0.85"/>
+      <path d="M-4 -4C2 -8 8 -4 6 2C4 6 -2 6 -4 2Z" stroke="#FFF6CC" stroke-width="1.2" fill="none"/>
+    </g>
+    <g transform="translate(88,18) scale(0.55)">
+      <path d="M0 -18C10 -18 16 -8 12 4C8 12 -4 14 -12 8C-18 0 -14 -18 0 -18Z" fill="url(#goldRoseGrad)" opacity="0.85"/>
+      <path d="M-6 -6C-2 -10 6 -8 6 0C4 6 -4 6 -6 -6Z" stroke="#FFF6CC" stroke-width="1.4" fill="none"/>
+    </g>
+  </svg>
+
+  <svg class="corner-rose bottom-right" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M175 18C145 25 110 42 82 70C65 87 48 112 36 140" stroke="url(#goldRoseGrad)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M126 36C112 22 92 22 86 38C100 46 116 44 126 36Z" fill="url(#goldRoseGrad)" opacity="0.72"/>
+    <path d="M92 60C74 52 56 62 56 78C72 80 86 72 92 60Z" fill="url(#goldRoseGrad)" opacity="0.65"/>
+    <g transform="translate(132,42)">
+      <path d="M0 -24C14 -24 24 -12 20 2C16 14 4 22 -8 18C-22 14 -28 -2 -20 -14C-14 -22 -8 -24 0 -24Z" fill="url(#goldRoseGrad)" opacity="0.9"/>
+      <path d="M-12 -10C-4 -18 10 -14 12 -2C14 8 4 14 -6 10C-14 6 -18 -4 -12 -10Z" stroke="#FFF6CC" stroke-width="1.3" fill="none" opacity="0.85"/>
+    </g>
+  </svg>
+
+  <svg class="corner-rose bottom-left" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M175 18C145 25 110 42 82 70C65 87 48 112 36 140" stroke="url(#goldRoseGrad)" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+    <path d="M126 36C112 22 92 22 86 38C100 46 116 44 126 36Z" fill="url(#goldRoseGrad)" opacity="0.72"/>
+    <path d="M92 60C74 52 56 62 56 78C72 80 86 72 92 60Z" fill="url(#goldRoseGrad)" opacity="0.65"/>
+    <g transform="translate(132,42)">
+      <path d="M0 -24C14 -24 24 -12 20 2C16 14 4 22 -8 18C-22 14 -28 -2 -20 -14C-14 -22 -8 -24 0 -24Z" fill="url(#goldRoseGrad)" opacity="0.9"/>
+      <path d="M-12 -10C-4 -18 10 -14 12 -2C14 8 4 14 -6 10C-14 6 -18 -4 -12 -10Z" stroke="#FFF6CC" stroke-width="1.3" fill="none" opacity="0.85"/>
+    </g>
+  </svg>
+
+  <!-- محتوای اصلی کارت تبریک -->
+  <main class="page-wrapper">
+    <section class="royal-card-container">
+      <!-- قلب‌های طلایی ظریف اطراف متن -->
+      <span class="floating-heart fh-1" aria-hidden="true">💛</span>
+      <span class="floating-heart fh-2" aria-hidden="true">💛</span>
+      <span class="floating-heart fh-3" aria-hidden="true">💛</span>
+      <span class="floating-heart fh-4" aria-hidden="true">💛</span>
+      <span class="floating-heart fh-5" aria-hidden="true">✨</span>
+
+      <!-- تاج طلایی سلطنتی بالای عنوان -->
+      <div class="crown-wrapper">
+        <svg class="royal-crown" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="crownGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF5C2" />
+              <stop offset="40%" stop-color="#F9DF8B" />
+              <stop offset="70%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#8A6108" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M14 58L8 22L36 40L60 12L84 40L112 22L106 58H14Z"
+            fill="url(#crownGold)"
+            stroke="#FFF8D6"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <rect x="16" y="60" width="88" height="9" rx="4.5" fill="url(#crownGold)" stroke="#FFF8D6" stroke-width="1.2" />
+          <circle cx="8" cy="18" r="4.5" fill="#FFF3B0" />
+          <circle cx="60" cy="8" r="5.5" fill="#FFF6CC" />
+          <circle cx="112" cy="18" r="4.5" fill="#FFF3B0" />
+          <circle cx="60" cy="43" r="4.2" fill="#FFFDF5" opacity="0.9" />
+          <circle cx="36" cy="48" r="2.8" fill="#FFFDF5" opacity="0.8" />
+          <circle cx="84" cy="48" r="2.8" fill="#FFFDF5" opacity="0.8" />
+        </svg>
+      </div>
+
+      <!-- قاب طلایی و متن اصلی -->
+      <div class="royal-frame">
+        <h1 class="main-title">
+          روز پدر مبارک <span class="emoji-keep">❤️👑</span>
+        </h1>
+
+        <div class="gold-divider" aria-hidden="true">
+          <span class="line"></span>
+          <span class="diamond"></span>
+          <span class="line"></span>
+        </div>
+
+        <p class="message-body">پدر، تو قهرمان بی‌ادعای زندگی منی؛
+کسی که شاید همیشه از خستگی‌هایش نگفت،
+اما تمام عمرش را برای آرامش و خوشبختی خانواده‌اش گذاشت.
+
+دستانت شاید خسته شوند،
+اما محبتت هیچ‌وقت کم نمی‌شود.
+
+وجودت بزرگ‌ترین نعمت زندگی ماست.
+سایه‌ات همیشه بالای سرمان باشد.
+
+<span class="highlight-line">روزت مبارک، قهرمان زندگی من! ❤️</span></p>
+
+        <!-- امضای اختصاصی و شخصی -->
+        <div class="signature-section">
+          <div class="signature-main">
+            با عشق و احترام،<br />سلطان <span class="emoji-keep">❤️</span>
+          </div>
+          <p class="signature-sub">
+            تقدیم به تمام پدران مهربان و قهرمان دنیا 👑
+          </p>
+        </div>
+      </div>
+
+      <!-- فوتر ویژه با قلب طلایی درخشان -->
+      <footer class="royal-footer">
+        <div class="glowing-heart-wrap" aria-hidden="true">
+          <svg class="glowing-heart" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="heartGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFF6CC" />
+                <stop offset="50%" stop-color="#F9DF8B" />
+                <stop offset="100%" stop-color="#AA7C11" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M32 56C32 56 8 41.2 8 22.8C8 14.6 14.4 8 22.2 8C26.9 8 30.8 10.4 32 13.8C33.2 10.4 37.1 8 41.8 8C49.6 8 56 14.6 56 22.8C56 41.2 32 56 32 56Z"
+              fill="url(#heartGold)"
+              stroke="#FFFDF5"
+              stroke-width="1.5"
+            />
+          </svg>
+        </div>
+        <p class="footer-tagline">با عشق، برای قهرمانان زندگی</p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- اسکریپت ذرات نورانی طلایی در پس‌زمینه -->
+  <script>
+    (function () {
+      const canvas = document.getElementById("particles-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      const PARTICLE_COUNT = window.innerWidth < 640 ? 34 : 58;
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      class GoldParticle {
+        constructor() {
+          this.reset(true);
+        }
+
+        reset(initial = false) {
+          this.x = Math.random() * width;
+          this.y = initial ? Math.random() * height : height + Math.random() * 40;
+          this.radius = Math.random() * 2.2 + 0.6;
+          this.speedY = Math.random() * 0.45 + 0.12;
+          this.speedX = (Math.random() - 0.5) * 0.25;
+          this.alpha = Math.random() * 0.55 + 0.15;
+          this.twinkleSpeed = Math.random() * 0.02 + 0.008;
+          this.phase = Math.random() * Math.PI * 2;
+        }
+
+        update() {
+          this.y -= this.speedY;
+          this.x += this.speedX;
+          this.phase += this.twinkleSpeed;
+
+          if (this.y < -10 || this.x < -10 || this.x > width + 10) {
+            this.reset(false);
+          }
+        }
+
+        draw() {
+          const glow = this.alpha + Math.sin(this.phase) * 0.22;
+          const safeAlpha = Math.max(0.05, Math.min(0.95, glow));
+
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(249, 223, 139, ${safeAlpha})`;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "rgba(212, 175, 55, 0.85)";
+          ctx.fill();
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push(new GoldParticle());
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].update();
+          particles[i].draw();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+      });
+
+      window.onload = function () {
+        resizeCanvas();
+        initParticles();
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
